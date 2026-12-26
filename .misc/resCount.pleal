@@ -1,0 +1,17 @@
+local args = {...}
+
+local endAddr = 0xEEFC
+local bitwidth = args[3] or 16
+
+
+
+local f = math.floor
+local fmt = string.format
+
+for s = 1, (args[1] or 47) + 1, args[2] or 1 do
+	local x, y = s * 4, s * 3
+	local p = x * y
+	print("${f(s - 1)}: ${f(x)}x${f(y)} = ${f(p)}, STR: ${fmt('%X', endAddr - p)},    60hz@${bitwidth}b: ${f(p * 60 / (bitwidth / 8))}")
+	
+	
+end
