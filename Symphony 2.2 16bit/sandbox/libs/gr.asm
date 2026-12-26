@@ -13,6 +13,18 @@ include ./debug
 ;const C.GR_A_SCREEN_END = 0xEFFB
 
 ;; testing ;;
+jmp sprite_data_end
+pub data_sprite:
+pub s_type:
+U8 0x02 ; 2 = rrrgggbb, 3 = RGBP, 4 = RGB
+pub s_len:
+U32 0x00000010 ; length
+pub s_width:
+U16 0x0004 ; width
+pub s_data:
+U64 0x7BF67BF47B00CEF4, 0x7B007BF40000007B
+sprite_data_end:
+
 call debug.init
 call init
 
@@ -44,12 +56,39 @@ jmp hang
 
 ;; testing end ;;
 
+; draws a sprite to the screen 
+; expects:
+;	r1: data_sprite
+;	r2: pos_x
+;	r3: pos_y
+pub sprite_draw:
+	const sd_data_sprite = r1
+	const sd_pos_x = r2
+	const sd_pos_y = r3
+	const sd_sprite_width = r8
+	push sd_sprite_width 
+	const sd_ptr_sprite_cursor = r7
+	push sd_ptr_sprite_cursor 
+	
+	mov sd_ptr_sprite_cursor, sd_data_sprite
+	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor, 0x3
+	load_16 f1, [sd_ptr_sprite_cursor] ; length
+	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor, 0x2
+	load_16 f2, [sd_ptr_sprite_cursor] ; width	
+	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor, 0x2
+	
+	
+;	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor
+
+	pop sd_ptr_sprite_cursor 
+	pop sd_sprite_width 
+
 pub init:
 	call debug.print
 	"Initialize graphics"
 	U8 0xA, 0x0
 	
-	const init_w1 = r12
+	const init_w1 = r8
 	push init_w1
 	; do: set screen mode48
 	; use: init_w1

@@ -10,9 +10,9 @@ const ARG2 = r2
 const ARG3 = r3
 
 call debug.init
-load_8 sp, [C.DEBUG_A_FLAGS]
-and sp, sp, 0b11111111
-store_8 [C.DEBUG_A_FLAGS], sp
+load_8 f1, [C.DEBUG_A_FLAGS]
+and f1, f1, 0b11111111
+store_8 [C.DEBUG_A_FLAGS], f1
 
 call debug.print
 "Hello World!"
@@ -24,7 +24,7 @@ U8 0xA, 0x00
 
 const OFF = 0x1101
 
-const init_w1 = r13
+const init_w1 = r8
 ; do: set screen mode
 ; use: init_w1
 mov init_w1 , 0
@@ -48,7 +48,7 @@ loop:
 	jb loop_ifnot_ptr_full
 		;call debug.print
 		;"new frame, new adder: \0"
-		mov sp, r3
+		mov f1, r3
 		call debug.dump_nicet
 		
 		mov r2, OFF

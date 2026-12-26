@@ -1,5 +1,5 @@
 
-const init_w1 = r12
+const init_w1 = r8
 
 mov init_w1 , 0
 screen1 init_w1 , 2

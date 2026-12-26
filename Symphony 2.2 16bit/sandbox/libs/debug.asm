@@ -24,16 +24,16 @@ call init
 
 call print
 "Some random values: \0"
-mov sp, 0xABC1
+mov f1, 0xABC1
 call dump_nicet 
-load_16 sp, [0x10]
+load_16 f1, [0x10]
 call dump_nice
 
 call print
 "
 \0"
 
-mov sp, text_data
+mov f1, text_data
 call printm
 
 call print
@@ -53,10 +53,10 @@ hang:
 ; expects:
 ;	sp: number
 pub dump_nice:
-	push sp
+	push f1
 	call print
 	"0x\0"
-	pop sp
+	pop f1
 	call dump
 	ret
 pub dump_nicet:
@@ -74,32 +74,32 @@ pub dump_nicen:
 ; expects:
 ;	sp: number
 pub dump:
-	load_8 flags, [C.DEBUG_A_FLAGS]
+	load_8 f1, [C.DEBUG_A_FLAGS]
 	and flags, flags, 0b10000000
 	cmp flags, 0x0
 	jg dump_run
 		ret
 	dump_run:
 	
-	const dump_char = r12
+	const dump_char = r8
 	push dump_char 
-	const dump_ptr_counter = r11
+	const dump_ptr_counter = r7
 	push dump_ptr_counter 
 	mov dump_ptr_counter, 0xFF00
 	dump_loop:
-		and flags, sp, 0xF000
+		and flags, f1, 0xF000
 		lsr flags, flags, 12 ; this way data tree can grow upwards.
 		mov dump_char, dump_tbl_lookup
 		add dump_char, dump_char, flags
 		load_8 dump_char, [dump_char]
 		store_8 [dump_ptr_counter], dump_char
 		add dump_ptr_counter, dump_ptr_counter, 1
-		lsl  sp, sp, 4
+		lsl  f1, f1, 4
 		cmp dump_ptr_counter, 0xFF04
 		jl dump_loop
 	mov dump_char, 0x0
 	store_8 [0xFF04], dump_char
-	mov sp, 0xFF00
+	mov f1, 0xFF00
 	call printm
 	
 	pop dump_ptr_counter
@@ -113,22 +113,22 @@ pub print:
 	and flags, flags, 0b10000000
 	cmp flags, 0x0
 	jg print_run
-		pop sp
+		pop f1
 		print_loop:
-			load_8 flags, [sp]
-			add sp, sp, 1
+			load_8 flags, [f1]
+			add f1, f1, 1
 			cmp flags, 0x0 ; end of file
 			je print_loop_end
 			jmp print_loop
 		print_loop_end:
-		push sp
+		push f1
 		ret
 	print_run:
 	
-	pop sp
+	pop f1
 	call printm
-	add sp, sp, 1
-	push sp
+	add f1, f1, 1
+	push f1
 	ret 
 
 ; prints a textblock out of memory.
@@ -145,11 +145,11 @@ pub printm:
 	printm_run:
 
 	;const print_ptr_text = r12 ; ptr to iterate over string
-	const print_ptr_text = sp
+	const print_ptr_text = f1
 	;push print_ptr_text
-	const print_ptr_cursor = r11
+	const print_ptr_cursor = r7
 	push print_ptr_cursor 
-	const print_char = r10
+	const print_char = r6
 	push print_char
 	
 	load_16 print_ptr_cursor, [C.DEBUG_A_PTR_CURSOR]
@@ -190,9 +190,9 @@ scroll:
 	mov print_ptr_cursor, C.DEBUG_A_LINE_START
 	sub print_ptr_cursor, print_ptr_cursor, 1 ; god damn give me operators on constants...
 	
-	const scroll_ptr = r12
+	const scroll_ptr = r8
 	push scroll_ptr
-	const scroll_tmp = r11
+	const scroll_tmp = r7
 	push scroll_tmp
 	
 	mov scroll_ptr, C.DEBUG_A_OFFSET_SCREEN
@@ -218,7 +218,7 @@ scroll:
 	
 
 pub init:
-	const init_w1 = r13
+	const init_w1 = r8
 	push init_w1 
 	
 	mov flags, 0b10000000

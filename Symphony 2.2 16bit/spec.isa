@@ -13,13 +13,13 @@ r5 0101
 r6 0110
 r7 0111
 r8 1000
-r9 1001
-r10 1010
-r11 1011
-r12 1100
-r13 1101
-sp 1110
-flags 1111
+f0 1001
+f1 1010
+f2 1011
+new_flags 1100 ; r12 1100
+int_mask 1101 ; r13 1101
+int_dat 1110 ; sp 1110
+flags 1111; flags 1111
 
 [instructions]
 
@@ -65,15 +65,19 @@ screen1 %a(register), %b:U16(immediate | label)
 # Stores the value of %b in screen setting %a.
 
 
-read_event %a(register)
+event0 %a(register)
+00001100 aaaa0000 00000000 00000000
+# Loads event value and stores it to %a.
+
+event1 %a(register)
 00000100 aaaa0000 00000000 00000000
 # Loads event value and stores it to %a.
 
-set_events %a(register)
+eventset %a(register)
 00000101 00000000 0000aaaa 00000000
 # Set event setting to %a.
 
-set_events %a:U16(immediate)
+eventset %a:U16(immediate)
 00010101 00000000 aaaaaaaa aaaaaaaa
 # Set event settings %a.
 
