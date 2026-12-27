@@ -28,6 +28,11 @@ sprite_data_end:
 call debug.init
 call init
 
+
+call sprite_draw
+
+
+
 mov r1, 0
 mov r2, C.GR_A_OFFSET_SCREEN
 mov r3, 1
@@ -58,30 +63,42 @@ jmp hang
 
 ; draws a sprite to the screen 
 ; expects:
-;	r1: data_sprite
-;	r2: pos_x
-;	r3: pos_y
+;	f1: data_sprite
+;	r1: pos_x
+;	r2: pos_y
 pub sprite_draw:
-	const sd_data_sprite = r1
-	const sd_pos_x = r2
-	const sd_pos_y = r3
-	const sd_sprite_width = r8
-	push sd_sprite_width 
-	const sd_ptr_sprite_cursor = r7
-	push sd_ptr_sprite_cursor 
+	const sd_p_sprite_cursor = f1
+	const SD_RU_SPRITE_POS_X = r1
+	const SD_RU_SPRITE_POS_Y = r2
 	
-	mov sd_ptr_sprite_cursor, sd_data_sprite
-	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor, 0x3
-	load_16 f1, [sd_ptr_sprite_cursor] ; length
-	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor, 0x2
-	load_16 f2, [sd_ptr_sprite_cursor] ; width	
-	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor, 0x2
+	const sd_u_sprite_line_end = r6
+	push sd_u_sprite_line_end 
+	const sd_p_sprite_end = r7
+	push sd_p_sprite_end
+	const sd_u_sprite_width = r8
+	push sd_u_sprite_width 
+	;const sd_ptr_sprite_cursor = r7
+	;push sd_ptr_sprite_cursor 
+	
+	;mov sd_ptr_sprite_cursor, sd_ptr_sprite
+	
+	;; load metadata
+	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x3
+	load_16 sd_p_sprite_end, [sd_p_sprite_cursor] ; I1: length, length
+	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x2
+	load_16 sd_u_sprite_width, [sd_p_sprite_cursor] ; width	
+	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x2
+
+	;; process metadata
+	add sd_p_sprite_end, sd_p_sprite_end, sd_p_sprite_cursor	; I1: FIN
+	
+	
 	
 	
 ;	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor
-
-	pop sd_ptr_sprite_cursor 
-	pop sd_sprite_width 
+	pop sd_u_sprite_width
+	pop sd_p_sprite_end 
+	pop sd_u_sprite_line_end 
 
 pub init:
 	call debug.print

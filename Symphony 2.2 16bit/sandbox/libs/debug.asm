@@ -26,7 +26,7 @@ call print
 "Some random values: \0"
 mov f1, 0xABC1
 call dump_nicet 
-load_16 f1, [0x10]
+load_16 f1, [0x4]
 call dump_nice
 
 call print
@@ -74,9 +74,9 @@ pub dump_nicen:
 ; expects:
 ;	sp: number
 pub dump:
-	load_8 f1, [C.DEBUG_A_FLAGS]
-	and flags, flags, 0b10000000
-	cmp flags, 0x0
+	load_8 f2, [C.DEBUG_A_FLAGS]
+	and f2, f2, 0b10000000
+	cmp f2, 0x0
 	jg dump_run
 		ret
 	dump_run:
@@ -87,10 +87,10 @@ pub dump:
 	push dump_ptr_counter 
 	mov dump_ptr_counter, 0xFF00
 	dump_loop:
-		and flags, f1, 0xF000
-		lsr flags, flags, 12 ; this way data tree can grow upwards.
+		and f2, f1, 0xF000
+		lsr f2, f2, 12 ; this way data tree can grow upwards.
 		mov dump_char, dump_tbl_lookup
-		add dump_char, dump_char, flags
+		add dump_char, dump_char, f2
 		load_8 dump_char, [dump_char]
 		store_8 [dump_ptr_counter], dump_char
 		add dump_ptr_counter, dump_ptr_counter, 1
@@ -109,15 +109,15 @@ pub dump:
 
 ; prints the textblock after the call instruction.
 pub print: 
-	load_8 flags, [C.DEBUG_A_FLAGS]
-	and flags, flags, 0b10000000
-	cmp flags, 0x0
+	load_8 f2, [C.DEBUG_A_FLAGS]
+	and f2, f2, 0b10000000
+	cmp f2, 0x0
 	jg print_run
 		pop f1
 		print_loop:
-			load_8 flags, [f1]
+			load_8 f2, [f1]
 			add f1, f1, 1
-			cmp flags, 0x0 ; end of file
+			cmp f2, 0x0 ; end of file
 			je print_loop_end
 			jmp print_loop
 		print_loop_end:
@@ -137,9 +137,9 @@ pub print:
 ; leaves:
 ;	sp: address of text data end
 pub printm:
-	load_8 flags, [C.DEBUG_A_FLAGS]
-	and flags, flags, 0b10000000
-	cmp flags, 0x0
+	load_8 f2, [C.DEBUG_A_FLAGS]
+	and f2, f2, 0b10000000
+	cmp f2, 0x0
 	jg printm_run
 		ret
 	printm_run:
@@ -221,8 +221,8 @@ pub init:
 	const init_w1 = r8
 	push init_w1 
 	
-	mov flags, 0b10000000
-	store_8 [C.DEBUG_A_FLAGS], flags
+	mov f2, 0b10000000
+	store_8 [C.DEBUG_A_FLAGS], f2
 
 	; do: set screen mode
 	; use: init_w1
