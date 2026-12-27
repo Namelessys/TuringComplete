@@ -2,6 +2,7 @@ lib GR_EOF_0xFFAC537
 
 include ../constants as C
 include ./debug
+include ./math
 
 ;jmp EOF
 
@@ -13,22 +14,12 @@ include ./debug
 ;const C.GR_A_SCREEN_END = 0xEFFB
 
 ;; testing ;;
-jmp sprite_data_end
-pub data_sprite:
-pub s_type:
-U8 0x02 ; 2 = rrrgggbb, 3 = RGBP, 4 = RGB
-pub s_len:
-U32 0x00000010 ; length
-pub s_width:
-U16 0x0004 ; width
-pub s_data:
-U64 0x7BF67BF47B00CEF4, 0x7B007BF40000007B
-sprite_data_end:
-
 call debug.init
 call init
 
-
+mov r1, 0
+mov r2, 0
+mov r3, sprite_test.data
 call sprite_draw
 
 
@@ -61,44 +52,89 @@ jmp hang
 
 ;; testing end ;;
 
+; stores screen width into f0
+;	leaves:
+;		f0: screen_width
+;		f2: IT
+pub screen_width_get:
+	load_8 f0, [C.GR_U_RESOLUTION]
+	mov f1, 4
+	call math.mul
+	ret
+
+
 ; draws a sprite to the screen 
 ; expects:
-;	f1: data_sprite
 ;	r1: pos_x
 ;	r2: pos_y
+;	r3: p_data_sprite
 pub sprite_draw:
-	const sd_p_sprite_cursor = f1
-	const SD_RU_SPRITE_POS_X = r1
-	const SD_RU_SPRITE_POS_Y = r2
+	const sd_u_screen_width = f0
+	const sd_p_screen_cursor = f1
 	
-	const sd_u_sprite_line_end = r6
-	push sd_u_sprite_line_end 
-	const sd_p_sprite_end = r7
+	const SD_RU_SPRITE_POS_X = r1 ; arg
+	const SD_RU_SPRITE_POS_Y = r2 ; arg
+	const sd_p_sprite_cursor = r3 ; arg
+	
+	const sd_u_sprite_line_end = r5
+	const sd_p_sprite_end = r6
+	const sd_u_sprite_width_rnd = r7 ; used to check if line of sprite is done rendering.
+	const SD_U_SPRITE_WIDTH = r8
+	
+	push sd_p_sprite_cursor
 	push sd_p_sprite_end
-	const sd_u_sprite_width = r8
-	push sd_u_sprite_width 
-	;const sd_ptr_sprite_cursor = r7
-	;push sd_ptr_sprite_cursor 
-	
-	;mov sd_ptr_sprite_cursor, sd_ptr_sprite
-	
+	push SD_U_SPRITE_WIDTH 
+	push sd_u_sprite_width_rnd
+	push sd_u_sprite_line_end 
+
 	;; load metadata
+	call screen_width_get
+	mov sd_u_screen_width, f0
+	
 	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x3
 	load_16 sd_p_sprite_end, [sd_p_sprite_cursor] ; I1: length, length
-	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x2
-	load_16 sd_u_sprite_width, [sd_p_sprite_cursor] ; width	
-	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x2
-
+	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x3
+	load_16 SD_U_SPRITE_WIDTH, [sd_p_sprite_cursor] ; width
+	add sd_p_sprite_cursor, sd_p_sprite_cursor, 0x2 ; get to data
+	
 	;; process metadata
 	add sd_p_sprite_end, sd_p_sprite_end, sd_p_sprite_cursor	; I1: FIN
+	mov sd_u_sprite_width_rnd, SD_U_SPRITE_WIDTH
+
+	; cut of pixels being left to screen
+	cmp SD_RU_SPRITE_POS_X, -0x1
+	jg sp_if_greater_1
+		add sd_u_sprite_width_rnd, sd_u_sprite_width_rnd, SD_RU_SPRITE_POS_X
+		sub sd_p_sprite_cursor, sd_p_sprite_cursor, SD_RU_SPRITE_POS_X
+	sp_if_greater_1:
+
+
+	add sd_p_screen_cursor, SD_RU_SPRITE_POS_X, C.GR_A_OFFSET_SCREEN ; init
+	;; TODO ;;
+	; cut of pixels being right to screen
+
+	; mov data from sprite_cursor to screen_cursor	
+	; if sprite_cursor >= sprite_line_end:
+	;	add sprite_cursor + sprite_width - sprite_width_rnd
+	; 	add screen_cursor + screen_width - sprite_width_rnd
+	; if sprite_cursor >= sprite_end:
+	; 	ret
 	
+	jle sp_if_leseq_1
+		
+	sp_if_leseq_1:
 	
 	
 	
 ;	add sd_ptr_sprite_cursor, sd_ptr_sprite_cursor
-	pop sd_u_sprite_width
-	pop sd_p_sprite_end 
+
+	
+
 	pop sd_u_sprite_line_end 
+	pop sd_u_sprite_width_rnd
+	pop SD_U_SPRITE_WIDTH
+	pop sd_p_sprite_end 
+	pop sd_p_sprite_cursor
 
 pub init:
 	call debug.print
@@ -120,5 +156,8 @@ pub init:
 
 	pop init_w1
 	ret
+
+
+include sprite_test
 
 GR_EOF_0xFFAC537:

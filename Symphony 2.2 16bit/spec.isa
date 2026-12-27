@@ -183,6 +183,10 @@ cmp %a(register), %b:U16(immediate | label)
 00111010 1111aaaa bbbbbbbb bbbbbbbb
 # Compares %a and %b and stores the result in the 'flags' register.
 
+cmp %a(register), %b:S16(immediate | label)
+00111010 1111aaaa bbbbbbbb bbbbbbbb
+# Compares %a and %b and stores the result in the 'flags' register.
+
 
 jmp %a(register)
 01001000 00001111 0000aaaa 00000000
