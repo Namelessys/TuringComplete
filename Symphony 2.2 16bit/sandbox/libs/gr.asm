@@ -18,6 +18,7 @@ call debug.init
 call init
 
 
+
 call screen_width_get
 mov r3, sprite_test.data
 
@@ -31,29 +32,7 @@ nop
 hang:
 ;jmp hang
 
-const screen_width = r4
-const pos_x = r1
-const pos_y = r2
-mov r3, sprite_test.data
-call screen_width_get
-mov screen_width, f0
-add screen_width, screen_width, 8
-mov pos_x, -0xA
-mov pos_y, -0x0
-gr_testing_loop:
-	add pos_x, pos_x, 0x1
-	cmp pos_x, screen_width
-	jl gr_testing_if_below
-		mov pos_x, -0x10
-		add pos_y, pos_y, 0x1
-	gr_testing_if_below:
-	call sprite_draw
-	cmp pos_y, 0x40
-	jle gr_testing_loop
-nop	
 
-mov r3, sprite_test.data
-call sprite_draw
 
 
 
@@ -84,6 +63,29 @@ hang:
 jmp hang
 
 ;; testing end ;;
+
+pub test_screen_1:
+	const screen_width = r4
+	const pos_x = r1
+	const pos_y = r2
+	mov r3, sprite_test.data
+	call screen_width_get
+	mov screen_width, f0
+	add screen_width, screen_width, 8
+	mov pos_x, -0xA
+	mov pos_y, -0x0
+	gr_testing_loop:
+		add pos_x, pos_x, 0x1
+		cmp pos_x, screen_width
+		jl gr_testing_if_below
+			mov pos_x, -0x10
+			add pos_y, pos_y, 0x1
+		gr_testing_if_below:
+		call sprite_draw
+		cmp pos_y, 0x1; 0x40
+		jle gr_testing_loop
+	nop	
+	ret
 
 ; stores screen width into f0
 pub screen_width_get:
@@ -216,7 +218,6 @@ pub sprite_draw:
 	sd_loop:
 		cmp sd_p_sprite_cursor, sd_p_sprite_line_end
 		jl sd_if_leeq_2
-			nop
 			sub sd_tmp, SD_U_SPRITE_WIDTH, sd_u_sprite_width_rnd ; scroll sprite cursor
 			add sd_p_sprite_cursor, sd_p_sprite_cursor, sd_tmp
 			sub sd_p_screen_cursor, sd_p_screen_cursor, sd_u_sprite_width_rnd ; scroll screen cursor
@@ -235,7 +236,6 @@ pub sprite_draw:
 		cmp sd_p_sprite_cursor, sd_p_sprite_end
 		jl sd_loop
 	sd_loop_end:
-	nop
 	
 	sd_cleanup:
 	pop SD_U_SCREEN_WIDTH
@@ -246,6 +246,8 @@ pub sprite_draw:
 	pop sd_p_sprite_len
 	
 	ret
+
+pub change_buffer:
 
 pub init:
 	call debug.print

@@ -256,7 +256,7 @@ load_16 %dest(register), [%adr(register)]
 01100001 dddd0000 0000aaaa 00000000
 # Loads address %adr from main memory and stores it to %dest.
 
-load_16 %dest(register), [%adr:U16(immediate)]
+load_16 %dest(register), [%adr:U16(immediate | label)]
 01110001 dddd0000 aaaaaaaa aaaaaaaa
 # Loads address %adr from main memory and stores it to %dest.
 

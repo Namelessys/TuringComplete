@@ -1,4 +1,8 @@
+;;;;; SYS ;;;;;
+; range: 0x00 - 0xFF
+
 ;;;;; GENERAL ;;;;;
+; range: 0x0100 +
 
 ;;;;; GRAPHICS ;;;;;
 ; resolution = 4 * (RES + 1) x 3 * (RES + 1)
