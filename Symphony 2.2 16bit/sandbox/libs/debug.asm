@@ -9,7 +9,6 @@ data_end:
 
 ;;;; TESTING ;;;;
 jmp test_data_end
-
 text_data:
 "Some cool text data.
 Wow, how cool.
@@ -19,21 +18,21 @@ mov r1, r1
 ;U8 0xA, 0x0
 test_data_end:
 
-
 call init
+
 
 call print
 "Some random values: \0"
-mov f1, 0xABC1
+mov f0, 0xABC1
 call dump_nicet 
-load_16 f1, [0x4]
+load_16 f0, [0x4]
 call dump_nice
 
 call print
 "
 \0"
 
-mov f1, text_data
+mov f0, text_data
 call printm
 
 call print
@@ -53,10 +52,10 @@ hang:
 ; expects:
 ;	sp: number
 pub dump_nice:
-	push f1
+	push f0
 	call print
 	"0x\0"
-	pop f1
+	pop f0
 	call dump
 	ret
 pub dump_nicet:
@@ -72,11 +71,13 @@ pub dump_nicen:
 
 ; dumps the sp registeras as hex value.
 ; expects:
-;	sp: number
+;	f0: number
+; leaves:
+;	f0: unchanged
 pub dump:
-	load_8 f2, [C.DEBUG_A_FLAGS]
-	and f2, f2, 0b10000000
-	cmp f2, 0x0
+	load_8 f1, [C.DEBUG_A_FLAGS]
+	and f1, f1, 0b10000000
+	cmp f1, 0x0
 	jg dump_run
 		ret
 	dump_run:
@@ -87,19 +88,19 @@ pub dump:
 	push dump_ptr_counter 
 	mov dump_ptr_counter, 0xFF00
 	dump_loop:
-		and f2, f1, 0xF000
-		lsr f2, f2, 12 ; this way data tree can grow upwards.
+		and f1, f0, 0xF000
+		lsr f1, f1, 12 ; this way data tree can grow upwards.
 		mov dump_char, dump_tbl_lookup
-		add dump_char, dump_char, f2
+		add dump_char, dump_char, f1
 		load_8 dump_char, [dump_char]
 		store_8 [dump_ptr_counter], dump_char
 		add dump_ptr_counter, dump_ptr_counter, 1
-		lsl  f1, f1, 4
+		lsl  f0, f0, 4
 		cmp dump_ptr_counter, 0xFF04
 		jl dump_loop
 	mov dump_char, 0x0
 	store_8 [0xFF04], dump_char
-	mov f1, 0xFF00
+	mov f0, 0xFF00
 	call printm
 	
 	pop dump_ptr_counter
@@ -109,26 +110,26 @@ pub dump:
 
 ; prints the textblock after the call instruction.
 pub print: 
-	load_8 f2, [C.DEBUG_A_FLAGS]
-	and f2, f2, 0b10000000
-	cmp f2, 0x0
+	load_8 f1, [C.DEBUG_A_FLAGS]
+	and f1, f1, 0b10000000
+	cmp f1, 0x0
 	jg print_run
-		pop f1
+		pop f0
 		print_loop:
-			load_8 f2, [f1]
-			add f1, f1, 1
-			cmp f2, 0x0 ; end of file
+			load_8 f1, [f0]
+			add f0, f0, 1
+			cmp f1, 0x0 ; end of file
 			je print_loop_end
 			jmp print_loop
 		print_loop_end:
-		push f1
+		push f0
 		ret
 	print_run:
 	
-	pop f1
+	pop f0
 	call printm
-	add f1, f1, 1
-	push f1
+	add f0, f0, 1
+	push f0
 	ret 
 
 ; prints a textblock out of memory.
@@ -137,15 +138,15 @@ pub print:
 ; leaves:
 ;	sp: address of text data end
 pub printm:
-	load_8 f2, [C.DEBUG_A_FLAGS]
-	and f2, f2, 0b10000000
-	cmp f2, 0x0
+	load_8 f1, [C.DEBUG_A_FLAGS]
+	and f1, f1, 0b10000000
+	cmp f1, 0x0
 	jg printm_run
 		ret
 	printm_run:
 
 	;const print_ptr_text = r12 ; ptr to iterate over string
-	const print_ptr_text = f1
+	const print_ptr_text = f0
 	;push print_ptr_text
 	const print_ptr_cursor = r7
 	push print_ptr_cursor 
@@ -180,9 +181,9 @@ pub printm:
 	printm_loop_end:
 	
 	store_16 [C.DEBUG_A_PTR_CURSOR], print_ptr_cursor
-	
-	pop print_ptr_cursor 	
+
 	pop print_char 
+	pop print_ptr_cursor 	
 	;pop print_ptr_text
 	ret
 

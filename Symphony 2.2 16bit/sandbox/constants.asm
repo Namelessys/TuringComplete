@@ -3,7 +3,7 @@
 ;;;;; GRAPHICS ;;;;;
 ; resolution = 4 * (RES + 1) x 3 * (RES + 1)
 pub const GR_U_RESOLUTION = 0x7 ; supports up to 47 with current mem layout.
-pub const GR_A_OFFSET_SCREEN = 0xEBFC
+pub const GR_A_SCREEN_OFFSET = 0xEBFC
 pub const GR_A_SCREEN_END = 0xEEFC
 
 

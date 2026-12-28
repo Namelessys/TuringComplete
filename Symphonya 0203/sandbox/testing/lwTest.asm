@@ -1,0 +1,6 @@
+store_8 [0x0], r1
+store_16 [0x0], r1
+
+
+load_8 r1, [0x0]
+load_16 r1, [0x0]

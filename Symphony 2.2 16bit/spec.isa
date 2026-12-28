@@ -297,6 +297,10 @@ mov %a(register), %b:U16(immediate | label)
 00110001 aaaa0000 bbbbbbbb bbbbbbbb
 # Moves a value to %a.
 
+mov %a(register), %b:S16(immediate | label)
+00110001 aaaa0000 bbbbbbbb bbbbbbbb
+# Moves a value to %a.
+
 neg %a(register), %b(register)
 00100101 aaaa0000 0000bbbb 00000000
 # Negates a %b and stores it in %a.
@@ -355,3 +359,36 @@ old_ret
 # Returns from the last function call. Overwrites the flag register. This instruction is a synonym for:   pop flags   jmp flags
 
 
+
+
+
+
+
+; EIFFAAAA CDDDDDDD DDDDDDDD DDDDDDDD 
+
+
+;;;;;  UCEP; UniversalComputerExtentionPort ;;;;;
+; RRRR EISA CDDDDDDD CDDDDDDD
+;	Ready_slave_left
+;	Ready_slave_right
+;	Ready_slave
+;	Ready_master
+;
+;	Enable 
+;	Interrupt
+;	Slave
+;	Address
+;	
+;; Master
+;	Clear
+;	Data
+;
+;; Slave
+;	Clear
+;	Data
+;
+;
+; if reciever is not Ready sends get refused, triggering err interrupt on sender.
+; forced send wits Clear bit enabled clears the queue of the reciever.
+;
+; at same Priority level Master sends first.
