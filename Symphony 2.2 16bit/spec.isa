@@ -159,6 +159,10 @@ add %a(register), %b(register), %c:U16(immediate | label)
 00110100 aaaabbbb cccccccc cccccccc
 # ADD %b and %c and stores the result in %a.
 
+add %a(register), %b(register), %c:S16(immediate | label)
+00110100 aaaabbbb cccccccc cccccccc
+# ADD %b and %c and stores the result in %a.
+
 sub %a(register), %b(register), %c:U16(immediate | label)
 00110101 aaaabbbb cccccccc cccccccc
 # SUB %b and %c and stores the result in %a.
