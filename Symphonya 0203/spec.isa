@@ -355,3 +355,40 @@ old_ret
 # Returns from the last function call. Overwrites the flag register. This instruction is a synonym for:   pop flags   jmp flags
 
 
+
+
+; EMMIAAAA IC000000 DDDDDDDD DDDDDDDD 
+; Enable
+; Mode
+; Immediate
+; Address / port
+;
+; Recommendations:
+;  Interrupt
+;  Clear
+
+;;;;;  UCEP; UniversalComputerExtentionPort ;;;;;
+; RRRR EISA CDDDDDDD CDDDDDDD
+;	Ready_slave_left
+;	Ready_slave_right
+;	Ready_slave
+;	Ready_master
+;
+;	Enable 
+;	Interrupt
+;	Slave
+;	Address
+;	
+;; Master
+;	Clear
+;	Data
+;
+;; Slave
+;	Clear
+;	Data
+;
+;
+; if reciever is not Ready sends get refused, triggering err interrupt on sender.
+; forced send wits Clear bit enabled clears the queue of the reciever.
+;
+; at same Priority level Master sends first.
