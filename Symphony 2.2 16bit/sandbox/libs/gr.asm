@@ -26,6 +26,7 @@ mov r1, 8
 mov r2, 1
 call sprite_draw
 
+call test_screen_1
 
 nop
 
@@ -117,6 +118,7 @@ pub sprite_draw:
 	const SD_U_SPRITE_WIDTH = r7		
 	const SD_U_SCREEN_WIDTH = r8
 	
+	nop
 	push sd_p_sprite_len
 	push sd_p_sprite_cursor
 	push sd_p_sprite_line_end
@@ -203,12 +205,12 @@ pub sprite_draw:
 	push f0
 	push f1
 	push f2	
-	call debug.print
-	"drawing sprite at: \0"
+	;call debug.print
+	;"drawing sprite at: \0"
 	mov sd_tmp, SD_RS_SPRITE_POS_X
 	call debug.dump_nicet
 	mov sd_tmp, SD_RS_SPRITE_POS_Y
-	call debug.dump_nicen
+	call debug.dump_nicet
 	pop f2
 	pop f1
 	pop f0
