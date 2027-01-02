@@ -239,54 +239,66 @@ jg %a:U16(immediate | label)
 # Jumps to %a if the first value was greater (signed) than the second (reading results from 'flags').
 
 
+push %value(register)
+01100110 0000vvvv 00000000 00000000
+# Stores %value to address %adr in main memory.
 
-load_8 %dest(register), [%adr(register)]
-01100000 dddd0000 0000aaaa 00000000
+pop %dest(register)
+01100111 dddd0000 00000000 00000000
 # Loads address %adr from main memory and stores it to %dest.
 
-load_8 %dest(register), [%adr:U16(immediate | label)]
-01110000 dddd0000 aaaaaaaa aaaaaaaa
-# Loads address %adr from main memory and stores it to %dest.
-
-load_16 %dest(register), [%adr(register)]
-01100001 dddd0000 0000aaaa 00000000
-# Loads address %adr from main memory and stores it to %dest.
-
-load_16 %dest(register), [%adr:U16(immediate | label)]
-01110001 dddd0000 aaaaaaaa aaaaaaaa
-# Loads address %adr from main memory and stores it to %dest.
-
-pload %dest(register), [%adr(register)]
-01100011 dddd0000 0000aaaa 00000000
-# Loads address %adr from persistent memory and stores it to %dest.
-
-pload %dest(register), [%adr:U16(immediate)]
-01110011 dddd0000 aaaaaaaa aaaaaaaa
-# Loads address %adr from persistent memory and stores it to %dest.
 
 store_8 [%adr(register)], %value(register)
-01100100 0000vvvv 0000aaaa 00000000
+01100000 0000vvvv 0000aaaa 00000000
 # Stores %value to address %adr in main memory.
 
 store_8 [%adr:U16(immediate)], %value(register)
-01110100 0000vvvv aaaaaaaa aaaaaaaa
+01110000 0000vvvv aaaaaaaa aaaaaaaa
 # Stores %value to address %adr in main memory.
 
 store_16 [%adr(register)], %value(register)
-01100101 0000vvvv 0000aaaa 00000000
+01100001 0000vvvv 0000aaaa 00000000
 # Stores %value to address %adr in main memory.
 
 store_16 [%adr:U16(immediate)], %value(register)
-01110101 0000vvvv aaaaaaaa aaaaaaaa
+01110001 0000vvvv aaaaaaaa aaaaaaaa
 # Stores %value to address %adr in main memory.
 
-pstore [%adr(register)], %value(register)
-01100111 0000vvvv 0000aaaa 00000000
-# Stores %value to address %adr in persistent memory.
 
-pstore [%adr:U16(immediate)], %value(register)
-01110111 0000vvvv aaaaaaaa aaaaaaaa
-# Stores %value to address %adr in persistent memory.
+load_8 %dest(register), [%adr(register)]
+01100010 dddd0000 0000aaaa 00000000
+# Loads address %adr from main memory and stores it to %dest.
+
+load_8 %dest(register), [%adr:U16(immediate | label)]
+01110010 dddd0000 aaaaaaaa aaaaaaaa
+# Loads address %adr from main memory and stores it to %dest.
+
+load_16 %dest(register), [%adr(register)]
+01100011 dddd0000 0000aaaa 00000000
+# Loads address %adr from main memory and stores it to %dest.
+
+load_16 %dest(register), [%adr:U16(immediate | label)]
+01110011 dddd0000 aaaaaaaa aaaaaaaa
+# Loads address %adr from main memory and stores it to %dest.
+
+
+
+
+;pload %dest(register), [%adr(register)]
+;01100011 dddd0000 0000aaaa 00000000
+;# Loads address %adr from persistent memory and stores it to %dest.
+
+;pload %dest(register), [%adr:U16(immediate)]
+;01110011 dddd0000 aaaaaaaa aaaaaaaa
+;# Loads address %adr from persistent memory and stores it to %dest.
+
+;pstore [%adr(register)], %value(register)
+;01100111 0000vvvv 0000aaaa 00000000
+;# Stores %value to address %adr in persistent memory.
+
+;pstore [%adr:U16(immediate)], %value(register)
+;01110111 0000vvvv aaaaaaaa aaaaaaaa
+;# Stores %value to address %adr in persistent memory.
 
 
 mov %a(register), %b(register)
@@ -314,13 +326,6 @@ not %a(register), %b:U16(immediate)
 # Toggles the bits of a value and stores it in %a.
 
 
-push %value(register)
-01100010 0000vvvv 00000000 00000000
-# Stores %value to address %adr in main memory.
-
-pop %dest(register)
-01100110 dddd0000 00000000 00000000
-# Loads address %adr from main memory and stores it to %dest.
 
 stck %dest(register)
 01101000 dddd0000 00000000 00000000
